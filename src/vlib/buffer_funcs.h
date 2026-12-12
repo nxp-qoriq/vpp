@@ -596,7 +596,7 @@ vlib_buffer_alloc_from_pool (vlib_main_t * vm, u32 * buffers, u32 n_buffers,
     {
       n_buffers = vlib_buffer_pool_get (vm, buffer_pool_index, buffers,
 					n_buffers);
-      goto done;
+      goto alloc_from_main_pool;
     }
 
   /* take everything available in the cache */
@@ -624,13 +624,14 @@ vlib_buffer_alloc_from_pool (vlib_main_t * vm, u32 * buffers, u32 n_buffers,
 
   n_buffers -= n_left;
 
-done:
+alloc_from_main_pool:
   /* Verify that buffers are known free. */
   if (CLIB_DEBUG > 0)
     vlib_buffer_validate_alloc_free (vm, buffers, n_buffers,
 				     VLIB_BUFFER_KNOWN_FREE);
   if (PREDICT_FALSE (bm->alloc_callback_fn != 0))
     bm->alloc_callback_fn (vm, buffer_pool_index, buffers, n_buffers);
+done:
   return n_buffers;
 }
 
